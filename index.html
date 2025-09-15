@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Magia Completa de Hogwarts</title>
+    <style>
+        body {
+            background-color: #000; /* Fondo negro */
+            overflow: hidden;
+            cursor: pointer;
+            height: 100vh;
+            width: 100vw;
+            margin: 0;
+            user-select: none;
+            position: relative;
+        }
+
+        /* Estilos del fondo de partículas de humo */
+        .particle {
+            position: absolute;
+            background-color: rgba(255, 255, 255, 0.1); /* Partículas blancas */
+            border-radius: 50%;
+            pointer-events: none;
+            filter: blur(2px);
+            animation: move-up 15s linear infinite, fade-out 15s linear forwards;
+            bottom: -50px; /* Inician desde abajo */
+        }
+        
+        @keyframes move-up {
+            from { transform: translateY(0); }
+            to { transform: translateY(-100vh); }
+        }
+
+        @keyframes fade-out {
+            0% { opacity: 0; transform: scale(0.2); }
+            50% { opacity: 0.2; transform: scale(1.5); }
+            100% { opacity: 0; transform: scale(2); }
+        }
+
+        /* Estilos de las cartas, sin cambios importantes */
+        .carta {
+            position: absolute;
+            background-image: url('vic.gif');
+            background-size: cover;
+            width: 120px;
+            height: 170px;
+            pointer-events: auto;
+            animation: caer 5s forwards;
+            top: -200px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            box-sizing: border-box;
+            transition: transform 0.5s ease, z-index 0.5s ease, left 0.5s ease, top 0.5s ease;
+        }
+
+        .carta.activa {
+            left: calc(50% - 60px) !important;
+            top: calc(50% - 85px) !important;
+            transform: scale(2.5) rotate(0deg) !important;
+            z-index: 100;
+        }
+
+        .carta span {
+            color: #FFF; /* Color de texto original */
+            font-family: 'Georgia', serif;
+            font-size: 0.9em;
+            text-align: center;
+            line-height: 1.2;
+            padding: 5px;
+            background-color: transparent/* Fondo de texto original */
+            border-radius: 3px;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .carta.activa span {
+            opacity: 1;
+        }
+
+        @keyframes caer {
+            0% {
+                transform: translateY(0) rotate(0deg) scale(1);
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(120vh) rotate(720deg) scale(0.6);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <script>
+        // Array de poemas
+        const poemas = [
+            "Elige bien, pues tu sendero es tu destino.",
+            "La magia se oculta en lo que menos esperas.",
+            "Un corazón valiente, un alma de leal.",
+            "En los libros viejos, sabiduría encontrarás.",
+            "Ni oro ni gemas, la amistad es el tesoro.",
+            "Que la luz te guíe en la noche más oscura.",
+            "Sueña sin miedo, vuela sin temor.",
+            "Cada hechizo, un secreto que el alma te guarda.",
+            "No temas a la sombra, pues la luz es eterna.",
+            "Desde la lealtad de un amigo, nace la gran fuerza."
+        ];
+
+        // --- Funcionalidad del fondo de humo ---
+        const body = document.body;
+        function createParticle() {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+
+            const size = Math.random() * 50 + 20;
+            particle.style.width = `${size}px`;
+            particle.style.height = `${size}px`;
+
+            const startX = Math.random() * window.innerWidth;
+            particle.style.left = `${startX}px`;
+
+            const duration = Math.random() * 10 + 10;
+            particle.style.animationDuration = `${duration}s`;
+            
+            const delay = Math.random() * 5;
+            particle.style.animationDelay = `${delay}s`;
+
+            body.appendChild(particle);
+
+            particle.addEventListener('animationend', () => {
+                particle.remove();
+            });
+        }
+        setInterval(() => {
+            createParticle();
+        }, 500);
+
+        // --- Funcionalidad de las cartas ---
+        document.addEventListener('click', function(e) {
+            if (!e.target.classList.contains('carta')) {
+                generarCartas();
+            }
+        });
+
+        document.addEventListener('touchstart', function(e) {
+            if (!e.target.classList.contains('carta')) {
+                e.preventDefault();
+                generarCartas();
+            }
+        });
+
+        function generarCartas() {
+            const cantidadCartas = Math.floor(Math.random() * 10) + 5;
+            for (let i = 0; i < cantidadCartas; i++) {
+                crearCarta();
+            }
+        }
+
+        function crearCarta() {
+            const carta = document.createElement('div');
+            carta.className = 'carta';
+            
+            const textoCarta = poemas[Math.floor(Math.random() * poemas.length)];
+            const span = document.createElement('span');
+            span.textContent = textoCarta;
+            carta.appendChild(span);
+            
+            const randomX = Math.random() * (window.innerWidth - 120);
+            carta.style.left = `${randomX}px`;
+            carta.style.top = `${-200 - Math.random() * 100}px`;
+            
+            const randomDelay = Math.random() * 0.5;
+            const randomDuration = Math.random() * 3 + 4;
+            carta.style.animationDelay = `${randomDelay}s`;
+            carta.style.animationDuration = `${randomDuration}s`;
+            
+            carta.style.setProperty('--initial-rotation', `${(Math.random() - 0.5) * 60}deg`);
+
+            document.body.appendChild(carta);
+
+            carta.addEventListener('animationend', () => {
+                if (!carta.classList.contains('activa')) {
+                    carta.remove();
+                }
+            });
+
+            carta.addEventListener('click', function(e) {
+                e.stopPropagation();
+                
+                if (carta.classList.contains('activa')) {
+                    carta.classList.remove('activa');
+                    carta.remove();
+                } else {
+                    document.querySelectorAll('.carta.activa').forEach(c => {
+                        c.classList.remove('activa');
+                        c.remove();
+                    });
+                    
+                    carta.classList.add('activa');
+                    carta.style.animation = 'none'; 
+                }
+            });
+        }
+    </script>
+</body>
+</html>
+    </head>
+<body>
+    <audio id="bg-music" loop autoplay>
+        <source src="harry potter.mp3" type="audio/mpeg">
+        Tu navegador no soporta el elemento de audio.
+    </audio>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const body = document.body;
+            const audio = document.getElementById('bg-music');
+            
+            // Configurar audio
+            audio.volume = 0.4;
+            audio.play().catch(e => console.log("La reproducción automática no está permitida"));
+
+ document.addEventListener('click', function() {
+                audio.play().catch(e => console.log("Audio no pudo reproducirse"));
+            }, { once: true });
+        });
+    </script>
+</body>
+</html>
